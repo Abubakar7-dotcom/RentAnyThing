@@ -27,3 +27,7 @@ export { ErrorBoundary } from './ErrorBoundary';
 
 export { Toast, ToastContainer } from './Toast';
 export type { ToastVariant } from './Toast';
+
+export { ListingCard } from './ListingCard';
+
+export { ProtectedRoute, AdminRoute } from './ProtectedRoute';
