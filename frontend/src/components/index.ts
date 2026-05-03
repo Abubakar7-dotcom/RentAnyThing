@@ -22,3 +22,8 @@ export { Footer } from './Footer';
 export { Sidebar } from './Sidebar';
 
 export { DashboardLayout } from './DashboardLayout';
+
+export { ErrorBoundary } from './ErrorBoundary';
+
+export { Toast, ToastContainer } from './Toast';
+export type { ToastVariant } from './Toast';
