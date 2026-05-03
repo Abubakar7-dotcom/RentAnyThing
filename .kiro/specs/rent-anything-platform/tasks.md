@@ -199,7 +199,7 @@ This document provides a comprehensive, phase-by-phase breakdown of implementati
 
 ### 1.5 Basic Layout Components
 
-- [ ] 1.5.1 Create Navbar component (Landing Page)
+- [x] 1.5.1 Create Navbar component (Landing Page)
   - Implement fixed navbar with backdrop blur
   - Add logo and brand name
   - Add Login and Sign Up buttons
@@ -207,14 +207,14 @@ This document provides a comprehensive, phase-by-phase breakdown of implementati
   - Style according to ui-reference.md
   - Test on different screen sizes
 
-- [ ] 1.5.2 Create Footer component
+- [x] 1.5.2 Create Footer component
   - Implement 4-column footer layout
   - Add company links, support links, legal links
   - Add newsletter signup form
   - Implement responsive behavior
   - Style according to ui-reference.md
 
-- [ ] 1.5.3 Create Sidebar component (Dashboard)
+- [x] 1.5.3 Create Sidebar component (Dashboard)
   - Implement collapsible sidebar (72px → 240px)
   - Add hover-to-expand behavior
   - Create navigation items with icons
@@ -222,7 +222,7 @@ This document provides a comprehensive, phase-by-phase breakdown of implementati
   - Add smooth transitions
   - Style according to ui-reference.md
 
-- [ ] 1.5.4 Create DashboardLayout component
+- [x] 1.5.4 Create DashboardLayout component
   - Combine Sidebar with page content area
   - Implement responsive margin adjustment
   - Add floating action button (cart)

@@ -14,3 +14,11 @@ export type { BadgeVariant, BadgeSize } from './Badge';
 
 export { Avatar } from './Avatar';
 export type { AvatarSize } from './Avatar';
+
+export { Navbar } from './Navbar';
+
+export { Footer } from './Footer';
+
+export { Sidebar } from './Sidebar';
+
+export { DashboardLayout } from './DashboardLayout';
