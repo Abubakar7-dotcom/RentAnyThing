@@ -1,0 +1,344 @@
+// RentAnything Platform - Prisma Schema
+// Complete database schema for peer-to-peer rental marketplace
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// USER MANAGEMENT
+// ============================================================================
+
+model User {
+  id                String   @id @default(uuid()) @db.Uuid
+  email             String   @unique @db.VarChar(255)
+  passwordHash      String   @map("password_hash") @db.VarChar(255)
+  fullName          String   @map("full_name") @db.VarChar(255)
+  role              UserRole @default(USER)
+  profilePictureUrl String?  @map("profile_picture_url") @db.Text
+  isDeleted         Boolean  @default(false) @map("is_deleted")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  ownedListings     Listing[]           @relation("ListingOwner")
+  rentals           Rental[]            @relation("RentalRenter")
+  reviews           Review[]
+  questionsAsked    Question[]          @relation("QuestionAsker")
+  questionsAnswered Question[]          @relation("QuestionAnswerer")
+  notifications     Notification[]
+  wishlist          Wishlist[]
+  recentlyViewed    RecentlyViewed[]
+  auditLogs         AuditLog[]
+  payments          Payment[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+enum UserRole {
+  GUEST
+  USER
+  ADMIN
+
+  @@map("user_role")
+}
+
+// ============================================================================
+// LISTING MANAGEMENT
+// ============================================================================
+
+model Listing {
+  id            String        @id @default(uuid()) @db.Uuid
+  ownerId       String        @map("owner_id") @db.Uuid
+  name          String        @db.VarChar(255)
+  description   String        @db.Text
+  category      String        @db.VarChar(100)
+  dailyPrice    Decimal       @map("daily_price") @db.Decimal(10, 2)
+  depositAmount Decimal       @map("deposit_amount") @db.Decimal(10, 2)
+  status        ListingStatus @default(AVAILABLE)
+  averageRating Decimal       @default(0.0) @map("average_rating") @db.Decimal(2, 1)
+  reviewCount   Int           @default(0) @map("review_count")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  owner          User             @relation("ListingOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  images         ListingImage[]
+  rentals        Rental[]
+  reviews        Review[]
+  questions      Question[]
+  wishlist       Wishlist[]
+  recentlyViewed RecentlyViewed[]
+
+  @@index([ownerId])
+  @@index([category])
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+  @@index([dailyPrice])
+  @@index([averageRating(sort: Desc)])
+  @@map("listings")
+}
+
+enum ListingStatus {
+  AVAILABLE
+  UNAVAILABLE
+  DELETED
+
+  @@map("listing_status")
+}
+
+model ListingImage {
+  id               String   @id @default(uuid()) @db.Uuid
+  listingId        String   @map("listing_id") @db.Uuid
+  imageUrl         String   @map("image_url") @db.Text
+  displayOrder     Int      @default(0) @map("display_order")
+  originalFilename String?  @map("original_filename") @db.VarChar(255)
+  fileSize         Int?     @map("file_size")
+  mimeType         String?  @map("mime_type") @db.VarChar(50)
+  width            Int?
+  height           Int?
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relations
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
+  @@map("listing_images")
+}
+
+// ============================================================================
+// RENTAL MANAGEMENT
+// ============================================================================
+
+model Rental {
+  id            String       @id @default(uuid()) @db.Uuid
+  listingId     String       @map("listing_id") @db.Uuid
+  renterId      String       @map("renter_id") @db.Uuid
+  startDate     DateTime     @map("start_date") @db.Date
+  endDate       DateTime     @map("end_date") @db.Date
+  totalCost     Decimal      @map("total_cost") @db.Decimal(10, 2)
+  depositAmount Decimal      @map("deposit_amount") @db.Decimal(10, 2)
+  status        RentalStatus @default(PENDING)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  listing             Listing               @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  renter              User                  @relation("RentalRenter", fields: [renterId], references: [id], onDelete: Restrict)
+  payment             Payment?
+  depositTransactions DepositTransaction[]
+  notifications       Notification[]
+
+  @@index([listingId])
+  @@index([renterId])
+  @@index([status])
+  @@index([startDate, endDate])
+  @@map("rentals")
+}
+
+enum RentalStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+
+  @@map("rental_status")
+}
+
+// ============================================================================
+// PAYMENT MANAGEMENT
+// ============================================================================
+
+model Payment {
+  id              String        @id @default(uuid()) @db.Uuid
+  rentalId        String        @unique @map("rental_id") @db.Uuid
+  payerId         String        @map("payer_id") @db.Uuid
+  rentalCost      Decimal       @map("rental_cost") @db.Decimal(10, 2)
+  depositAmount   Decimal       @map("deposit_amount") @db.Decimal(10, 2)
+  totalAmount     Decimal       @map("total_amount") @db.Decimal(10, 2)
+  paymentStatus   PaymentStatus @default(PENDING) @map("payment_status")
+  paymentMethod   String        @default("simulated") @map("payment_method") @db.VarChar(50)
+  transactionDate DateTime?     @map("transaction_date") @db.Timestamptz
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  rental Rental @relation(fields: [rentalId], references: [id], onDelete: Restrict)
+  payer  User   @relation(fields: [payerId], references: [id], onDelete: Restrict)
+
+  @@index([rentalId])
+  @@index([payerId])
+  @@map("payments")
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  REFUNDED
+  FAILED
+
+  @@map("payment_status")
+}
+
+model DepositTransaction {
+  id            String        @id @default(uuid()) @db.Uuid
+  rentalId      String        @map("rental_id") @db.Uuid
+  depositAmount Decimal       @map("deposit_amount") @db.Decimal(10, 2)
+  status        DepositStatus @default(HELD)
+  heldAt        DateTime      @default(now()) @map("held_at") @db.Timestamptz
+  releasedAt    DateTime?     @map("released_at") @db.Timestamptz
+  notes         String?       @db.Text
+
+  // Relations
+  rental Rental @relation(fields: [rentalId], references: [id], onDelete: Restrict)
+
+  @@index([rentalId])
+  @@map("deposit_transactions")
+}
+
+enum DepositStatus {
+  HELD
+  REFUNDED
+  FORFEITED
+
+  @@map("deposit_status")
+}
+
+// ============================================================================
+// REVIEWS AND RATINGS
+// ============================================================================
+
+model Review {
+  id           String   @id @default(uuid()) @db.Uuid
+  listingId    String   @map("listing_id") @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  rating       Int
+  comment      String?  @db.Text
+  helpfulCount Int      @default(0) @map("helpful_count")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relations
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, userId])
+  @@index([listingId])
+  @@index([userId])
+  @@map("reviews")
+}
+
+// ============================================================================
+// QUESTIONS AND ANSWERS
+// ============================================================================
+
+model Question {
+  id         String    @id @default(uuid()) @db.Uuid
+  listingId  String    @map("listing_id") @db.Uuid
+  askerId    String    @map("asker_id") @db.Uuid
+  question   String    @db.Text
+  answer     String?   @db.Text
+  answererId String?   @map("answerer_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  answeredAt DateTime? @map("answered_at") @db.Timestamptz
+
+  // Relations
+  listing  Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  asker    User    @relation("QuestionAsker", fields: [askerId], references: [id], onDelete: Cascade)
+  answerer User?   @relation("QuestionAnswerer", fields: [answererId], references: [id], onDelete: SetNull)
+
+  @@index([listingId])
+  @@map("questions")
+}
+
+// ============================================================================
+// NOTIFICATIONS
+// ============================================================================
+
+model Notification {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  type              String   @db.VarChar(50)
+  title             String   @db.VarChar(255)
+  message           String   @db.Text
+  relatedEntityType String?  @map("related_entity_type") @db.VarChar(50)
+  relatedEntityId   String?  @map("related_entity_id") @db.Uuid
+  isRead            Boolean  @default(false) @map("is_read")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relations
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rental Rental? @relation(fields: [relatedEntityId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+// ============================================================================
+// WISHLIST AND RECENTLY VIEWED
+// ============================================================================
+
+model Wishlist {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  notes     String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relations
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([userId])
+  @@index([listingId])
+  @@map("wishlist")
+}
+
+model RecentlyViewed {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  viewedAt  DateTime @default(now()) @map("viewed_at") @db.Timestamptz
+
+  // Relations
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([viewedAt(sort: Desc)])
+  @@map("recently_viewed")
+}
+
+// ============================================================================
+// AUDIT LOGS
+// ============================================================================
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  actionType String   @map("action_type") @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(50)
+  entityId   String?  @map("entity_id") @db.Uuid
+  oldValues  Json?    @map("old_values") @db.JsonB
+  newValues  Json?    @map("new_values") @db.JsonB
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  userAgent  String?  @map("user_agent") @db.Text
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([actionType])
+  @@index([createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
