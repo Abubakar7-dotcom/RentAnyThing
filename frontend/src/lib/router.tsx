@@ -5,6 +5,7 @@ import { DashboardPage } from '../pages/DashboardPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import MyRentalsPage from '../pages/MyRentalsPage';
 import MyRequestsPage from '../pages/MyRequestsPage';
+import AdminDashboard from '../pages/AdminDashboard';
 import { ProtectedRoute, AdminRoute } from '../components/ProtectedRoute';
 
 /**
@@ -83,7 +84,7 @@ export const Router: React.FC = () => {
           path="/admin"
           element={
             <AdminRoute>
-              <div className="p-8"><h1>Admin Dashboard</h1></div>
+              <AdminDashboard />
             </AdminRoute>
           }
         />

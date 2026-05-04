@@ -21,6 +21,7 @@ model User {
   role              UserRole @default(USER)
   profilePictureUrl String?  @map("profile_picture_url") @db.Text
   isDeleted         Boolean  @default(false) @map("is_deleted")
+  isSuspended       Boolean  @default(false) @map("is_suspended")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
