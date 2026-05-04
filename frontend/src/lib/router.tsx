@@ -1,12 +1,23 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { AuthPage } from '../pages/AuthPage';
+import { DashboardPage } from '../pages/DashboardPage';
+import { ProductDetailPage } from '../pages/ProductDetailPage';
+import MyRentalsPage from '../pages/MyRentalsPage';
+import MyRequestsPage from '../pages/MyRequestsPage';
 import { ProtectedRoute, AdminRoute } from '../components/ProtectedRoute';
 
 /**
- * Placeholder pages (to be implemented)
+ * Wrapper component to extract listingId from URL params
  */
-const DashboardPage = () => <div className="p-8"><h1>Dashboard</h1></div>;
+const ProductDetailPageWrapper: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  return <ProductDetailPage listingId={id || ''} />;
+};
+
+/**
+ * Not Found Page
+ */
 const NotFoundPage = () => (
   <div className="min-h-screen flex items-center justify-center">
     <div className="text-center">
@@ -36,6 +47,33 @@ export const Router: React.FC = () => {
           element={
             <ProtectedRoute>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/listings/:id"
+          element={
+            <ProtectedRoute>
+              <ProductDetailPageWrapper />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/my-rentals"
+          element={
+            <ProtectedRoute>
+              <MyRentalsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/my-requests"
+          element={
+            <ProtectedRoute>
+              <MyRequestsPage />
             </ProtectedRoute>
           }
         />

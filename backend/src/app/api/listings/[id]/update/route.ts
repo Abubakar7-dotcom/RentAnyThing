@@ -13,7 +13,7 @@ const prisma = new PrismaClient();
  */
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const correlationId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
@@ -24,7 +24,7 @@ export async function PUT(
       return authError;
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     // Parse request body
     const body = await request.json();
@@ -39,7 +39,7 @@ export async function PUT(
             code: 'VALIDATION_ERROR',
             message: 'Invalid listing data',
             correlationId,
-            details: validationResult.error.errors,
+            details: validationResult.error.issues,
           },
         },
         { status: 400 }

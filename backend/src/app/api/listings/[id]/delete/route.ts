@@ -13,7 +13,7 @@ const prisma = new PrismaClient();
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const correlationId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
@@ -24,7 +24,7 @@ export async function DELETE(
       return authError;
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     // Get user ID from session
     const sessionCookie = request.cookies.get('rentanything.sid');
@@ -57,7 +57,7 @@ export async function DELETE(
       },
     });
 
-    if (!listing || listing.isDeleted) {
+    if (!listing || listing.status === 'DELETED') {
       throw new NotFoundError('Listing');
     }
 
@@ -75,19 +75,19 @@ export async function DELETE(
     for (const image of listing.images) {
       try {
         // Extract file path from URL
-        const urlParts = image.url.split('/');
+        const urlParts = image.imageUrl.split('/');
         const filename = urlParts[urlParts.length - 1];
         const filePath = `./uploads/listings/${filename}`;
         await deleteFileLocally(filePath);
       } catch (err) {
-        Logger.warn('Failed to delete image file', { imageId: image.id, url: image.url });
+        Logger.warn('Failed to delete image file', { imageId: image.id, url: image.imageUrl });
       }
     }
 
     // Soft delete listing
     const deletedListing = await prisma.listing.update({
       where: { id },
-      data: { isDeleted: true, isActive: false },
+      data: { status: 'DELETED' },
     });
 
     Logger.info('Listing deleted', { correlationId, listingId: id, userId });

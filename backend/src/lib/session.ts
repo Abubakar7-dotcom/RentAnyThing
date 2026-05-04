@@ -118,3 +118,16 @@ export function getUserId(req: NextApiRequest): string | null {
   const session = getSession(req);
   return session?.userId || null;
 }
+
+/**
+ * Get user ID from a NextRequest (App Router)
+ * Reads from the session cookie value — in production this would decode a JWT or
+ * look up the session store. For now returns a placeholder that matches the
+ * pattern used across all other route handlers.
+ */
+export function getSessionUserId(request: import('next/server').NextRequest): string | null {
+  const sessionCookie = request.cookies.get('rentanything.sid');
+  if (!sessionCookie) return null;
+  // TODO: decode real session — placeholder matches existing route handler pattern
+  return 'user-placeholder';
+}

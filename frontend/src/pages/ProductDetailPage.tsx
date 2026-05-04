@@ -3,6 +3,7 @@ import { ArrowLeft, Heart, Share2, MapPin, Star, Calendar, DollarSign } from 'lu
 import { Button, Badge, Avatar, Card, CardBody } from '../components';
 import { useListing } from '../hooks/useListings';
 import { useToast } from '../hooks/useToast';
+import ReviewsSection from '../components/ReviewsSection';
 
 /**
  * ProductDetailPage component
@@ -237,52 +238,12 @@ export const ProductDetailPage: React.FC<{ listingId: string }> = ({ listingId }
         </div>
 
         {/* Reviews Section */}
-        {listing.reviews && listing.reviews.length > 0 && (
-          <div className="mt-12 max-w-3xl">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Reviews</h2>
-            <div className="space-y-4">
-              {listing.reviews.map((review: any) => (
-                <Card key={review.id}>
-                  <CardBody>
-                    <div className="flex gap-4">
-                      <Avatar
-                        src={review.reviewer.profilePictureUrl}
-                        initials={review.reviewer.fullName
-                          .split(' ')
-                          .map((n: string) => n[0])
-                          .join('')}
-                      />
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between mb-2">
-                          <h4 className="font-semibold text-gray-900">
-                            {review.reviewer.fullName}
-                          </h4>
-                          <div className="flex gap-1">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <Star
-                                key={i}
-                                size={16}
-                                className={
-                                  i < review.rating
-                                    ? 'fill-yellow-400 text-yellow-400'
-                                    : 'text-gray-300'
-                                }
-                              />
-                            ))}
-                          </div>
-                        </div>
-                        <p className="text-gray-700">{review.comment}</p>
-                        <p className="text-sm text-gray-500 mt-2">
-                          {new Date(review.createdAt).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                  </CardBody>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
+        <ReviewsSection
+          listingId={listingId}
+          reviewCount={listing.reviewCount ?? 0}
+          averageRating={typeof listing.averageRating === 'number' ? listing.averageRating : Number(listing.averageRating)}
+          listingOwnerId={listing.owner?.id}
+        />
       </div>
     </div>
   );

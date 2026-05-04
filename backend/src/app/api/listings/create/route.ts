@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
             code: 'VALIDATION_ERROR',
             message: 'Invalid listing data',
             correlationId,
-            details: validationResult.error.errors,
+            details: validationResult.error.issues,
           },
         },
         { status: 400 }

@@ -31,3 +31,10 @@ export type { ToastVariant } from './Toast';
 export { ListingCard } from './ListingCard';
 
 export { ProtectedRoute, AdminRoute } from './ProtectedRoute';
+
+export { AvailabilityCalendar } from './AvailabilityCalendar';
+
+export { default as StarRating } from './StarRating';
+export type { } from './StarRating';
+
+export { default as ReviewModal } from './ReviewModal';

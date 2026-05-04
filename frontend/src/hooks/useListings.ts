@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Listing, ListingFilters, PaginatedListings, CreateListingDTO, UpdateListingDTO } from '../types/listing';
+import { Listing, ListingDetail, ListingFilters, PaginatedListings, CreateListingDTO, UpdateListingDTO } from '../types/listing';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
@@ -52,7 +52,7 @@ export const useListing = (id: string) => {
       }
 
       const data = await response.json();
-      return data.data as Listing;
+      return data.data as ListingDetail;
     },
     enabled: !!id,
   });

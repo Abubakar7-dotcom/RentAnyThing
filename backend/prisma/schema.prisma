@@ -7,7 +7,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ============================================================================
@@ -29,6 +28,7 @@ model User {
   ownedListings     Listing[]           @relation("ListingOwner")
   rentals           Rental[]            @relation("RentalRenter")
   reviews           Review[]
+  reviewHelpful     ReviewHelpful[]
   questionsAsked    Question[]          @relation("QuestionAsker")
   questionsAnswered Question[]          @relation("QuestionAnswerer")
   notifications     Notification[]
@@ -145,6 +145,7 @@ model Rental {
 
 enum RentalStatus {
   PENDING
+  APPROVED
   ACTIVE
   COMPLETED
   CANCELLED
@@ -222,16 +223,35 @@ model Review {
   rating       Int
   comment      String?  @db.Text
   helpfulCount Int      @default(0) @map("helpful_count")
+  response     String?  @db.Text
+  responseDate DateTime? @map("response_date") @db.Timestamptz
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   // Relations
-  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing      Listing         @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  helpfulVotes ReviewHelpful[]
 
   @@unique([listingId, userId])
   @@index([listingId])
   @@index([userId])
   @@map("reviews")
+}
+
+model ReviewHelpful {
+  id        String   @id @default(uuid()) @db.Uuid
+  reviewId  String   @map("review_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  // Relations
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, userId])
+  @@index([reviewId])
+  @@index([userId])
+  @@map("review_helpful")
 }
 
 // ============================================================================

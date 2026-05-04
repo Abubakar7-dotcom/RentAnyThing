@@ -167,7 +167,9 @@ The system will be built using React + Vite for the frontend, Next.js for the ba
 
 ### Requirement 8: Admin Management Interface
 
+
 **User Story:** As an administrator, I want management tools to oversee platform operations, so that I can maintain platform quality and safety.
+
 
 #### Acceptance Criteria
 

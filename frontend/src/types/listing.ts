@@ -49,6 +49,20 @@ export interface Listing {
 }
 
 /**
+ * Review structure
+ */
+export interface Review {
+  id: string;
+  listingId: string;
+  userId: string;
+  userName: string;
+  rating: number;
+  comment: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/**
  * Owner information (for listing detail)
  */
 export interface ListingOwner {
@@ -64,6 +78,7 @@ export interface ListingOwner {
  */
 export interface ListingDetail extends Listing {
   owner: ListingOwner;
+  reviews?: Review[];
 }
 
 /**

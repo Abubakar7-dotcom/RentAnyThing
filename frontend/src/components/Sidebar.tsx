@@ -45,17 +45,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       href: '/dashboard',
     },
     {
-      id: 'listings',
-      label: 'My Listings',
-      icon: <Package size={20} />,
-      href: '/listings',
-    },
-    {
-      id: 'rentals',
+      id: 'my-rentals',
       label: 'My Rentals',
       icon: <ShoppingCart size={20} />,
-      href: '/rentals',
-      badge: 2,
+      href: '/my-rentals',
+    },
+    {
+      id: 'my-requests',
+      label: 'Rental Requests',
+      icon: <Package size={20} />,
+      href: '/my-requests',
     },
     {
       id: 'settings',

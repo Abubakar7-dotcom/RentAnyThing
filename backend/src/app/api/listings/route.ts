@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
             code: 'VALIDATION_ERROR',
             message: 'Invalid filter parameters',
             correlationId,
-            details: validationResult.error.errors,
+            details: validationResult.error.issues,
           },
         },
         { status: 400 }

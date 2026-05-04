@@ -11,7 +11,7 @@ const prisma = new PrismaClient();
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { listingId: string } }
+  { params }: { params: Promise<{ listingId: string }> }
 ) {
   const correlationId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
@@ -22,7 +22,7 @@ export async function DELETE(
       return authError;
     }
 
-    const { listingId } = params;
+    const { listingId } = await params;
 
     // Get user ID from session
     const sessionCookie = request.cookies.get('rentanything.sid');
