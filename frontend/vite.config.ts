@@ -1,6 +1,6 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import path from 'path'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -16,4 +16,27 @@ export default defineConfig({
       '@/contexts': path.resolve(__dirname, './src/contexts'),
     },
   },
-})
+  build: {
+    // Generate source maps for production error tracking (Sentry)
+    sourcemap: true,
+    // Chunk size warning threshold (500 kB)
+    chunkSizeWarningLimit: 500,
+  },
+  // Preview server config (for testing production build locally)
+  preview: {
+    port: 4173,
+    strictPort: true,
+  },
+  // Dev server config
+  server: {
+    port: 5173,
+    strictPort: true,
+    // Proxy API calls to backend in development
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+    },
+  },
+});

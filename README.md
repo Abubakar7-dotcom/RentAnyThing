@@ -1,147 +1,90 @@
-# RentAnything - Peer-to-Peer Rental Platform
+# RentAnything — Peer-to-Peer Rental Platform
 
-A production-level web application for peer-to-peer item rentals, built with React, Next.js, PostgreSQL, and Prisma.
+A production-level web application for peer-to-peer item rentals. Users can list items they own for rent, browse and book items from other users, manage the full rental lifecycle, and leave reviews.
 
-## 🚀 Project Status
+## Features
 
-**Phase 1 Progress: 10/60 tasks completed (16.7%)**
+- **User Authentication** — Signup, login, session management (HTTP-only cookies, 24h expiry)
+- **Role-Based Access Control** — Guest, User, Admin roles
+- **Listing Management** — Create, edit, delete listings with up to 5 images
+- **Browse & Search** — Full-text search, category filters, price range, sorting
+- **Availability Calendar** — Real-time date conflict prevention
+- **Rental Lifecycle** — Request → Approve/Reject → Active → Complete
+- **Simulated Payments** — Rental cost + deposit management
+- **Reviews & Ratings** — Star ratings, comments, helpfulness voting, owner responses
+- **Notifications** — In-app notifications for all rental events
+- **Q&A** — Questions and answers on listings
+- **Wishlist & Recently Viewed** — Save and track listings
+- **Admin Dashboard** — User management, listing moderation, rental oversight, audit logs, system health
+- **Audit Logging** — Full activity trail for all user and admin actions
 
-### ✅ Completed
-- Frontend project setup (React + Vite + TypeScript)
-- Backend project setup (Next.js + TypeScript)
-- Tailwind CSS with custom design system
-- Development tools (ESLint, Prettier, Husky)
-- PostgreSQL setup (Docker Compose)
-- Prisma ORM configuration
-- Complete database schema (15 tables)
+## Tech Stack
 
-### 🔄 In Progress
-- Database triggers and functions
-- Seed data scripts
-- Authentication system
-- State management setup
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 19 + Vite 8 + TypeScript 6 |
+| Styling | Tailwind CSS 4 |
+| Routing | React Router v7 |
+| State | Context API + React Query v5 |
+| Backend | Next.js 16 (API Routes) |
+| Database | PostgreSQL 15 + Prisma 7 |
+| Auth | bcryptjs + express-session |
+| Validation | Zod 4 |
+| Testing | Vitest |
+| CI/CD | GitHub Actions |
+| Deployment | Vercel (frontend + backend) |
 
-## 📋 Prerequisites
+## Prerequisites
 
-- **Node.js**: v18 or later
-- **npm**: v9 or later
-- **Docker Desktop**: For PostgreSQL (or local PostgreSQL installation)
-- **Git**: For version control
+- **Node.js** v20 or later
+- **npm** v10 or later
+- **Docker Desktop** (for local PostgreSQL) — or a local PostgreSQL 15 installation
+- **Git**
 
-## 🛠️ Tech Stack
+## Local Development Setup
 
-### Frontend
-- **Framework**: React 19 + Vite 8
-- **Language**: TypeScript 6
-- **Styling**: Tailwind CSS 4
-- **Routing**: React Router v7
-- **State Management**: Context API + React Query (to be added)
-- **Icons**: Lucide React
-
-### Backend
-- **Framework**: Next.js 16 (API Routes)
-- **Language**: TypeScript 5
-- **Database**: PostgreSQL 15
-- **ORM**: Prisma 7
-- **Authentication**: bcryptjs + express-session
-- **Validation**: Zod 4
-
-## 📁 Project Structure
-
-```
-rent-anything/
-├── frontend/                 # React + Vite frontend
-│   ├── src/
-│   │   ├── components/      # Reusable UI components
-│   │   ├── pages/           # Page components
-│   │   ├── hooks/           # Custom React hooks
-│   │   ├── utils/           # Utility functions
-│   │   ├── types/           # TypeScript type definitions
-│   │   ├── contexts/        # React Context providers
-│   │   └── theme.css        # Tailwind + custom styles
-│   ├── .env.example         # Environment variables template
-│   └── package.json
-│
-├── backend/                  # Next.js backend
-│   ├── src/
-│   │   ├── app/api/         # API routes
-│   │   │   ├── auth/        # Authentication endpoints
-│   │   │   ├── listings/    # Listing endpoints
-│   │   │   ├── rentals/     # Rental endpoints
-│   │   │   ├── users/       # User endpoints
-│   │   │   └── admin/       # Admin endpoints
-│   │   ├── lib/             # Shared libraries
-│   │   ├── middleware/      # API middleware
-│   │   └── types/           # TypeScript types
-│   ├── prisma/
-│   │   └── schema.prisma    # Database schema
-│   ├── .env.example         # Environment variables template
-│   └── package.json
-│
-├── .kiro/specs/             # Project specifications
-│   └── rent-anything-platform/
-│       ├── requirements.md  # 31 requirements, 390+ criteria
-│       ├── design.md        # Architecture & design
-│       ├── tasks.md         # 150+ implementation tasks
-│       └── ui-reference.md  # UI design system
-│
-├── docker-compose.yml       # PostgreSQL container
-├── DATABASE_SETUP.md        # Database setup guide
-└── README.md                # This file
-```
-
-## 🚀 Getting Started
-
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd rent-anything
+git clone https://github.com/Abubakar7-dotcom/RentAnyThing.git
+cd RentAnyThing
 ```
 
-### 2. Install Dependencies
+### 2. Start the database
 
 ```bash
-# Install frontend dependencies
-cd frontend
-npm install
-
-# Install backend dependencies
-cd ../backend
-npm install
-```
-
-### 3. Set Up Database
-
-**Option A: Using Docker (Recommended)**
-
-```bash
-# Start PostgreSQL container
+# Using Docker (recommended)
 docker-compose up -d
 
 # Verify it's running
 docker ps
 ```
 
-**Option B: Local PostgreSQL**
+### 3. Install dependencies
 
-See [DATABASE_SETUP.md](./DATABASE_SETUP.md) for detailed instructions.
+```bash
+# Backend
+cd backend && npm install
 
-### 4. Configure Environment Variables
+# Frontend
+cd ../frontend && npm install
+```
+
+### 4. Configure environment variables
 
 ```bash
 # Backend
 cd backend
 cp .env.example .env
-# Edit .env with your database credentials
+# Edit .env — the defaults work with the Docker setup
 
 # Frontend
 cd ../frontend
 cp .env.example .env
-# Edit .env with your API URL
+# Edit .env — VITE_API_URL=http://localhost:3000/api
 ```
 
-### 5. Run Database Migrations
+### 5. Set up the database
 
 ```bash
 cd backend
@@ -149,135 +92,226 @@ cd backend
 # Generate Prisma Client
 npm run db:generate
 
-# Run migrations (creates all tables)
+# Run migrations (creates all 15 tables)
 npm run db:migrate
 
-# (Optional) Seed database with sample data
+# Seed with sample data
 npm run db:seed
 ```
 
-### 6. Start Development Servers
+### 6. Start development servers
 
 ```bash
-# Terminal 1: Start backend
-cd backend
-npm run dev
-# Backend runs on http://localhost:3000
+# Terminal 1 — Backend (http://localhost:3000)
+cd backend && npm run dev
 
-# Terminal 2: Start frontend
-cd frontend
-npm run dev
-# Frontend runs on http://localhost:5173
+# Terminal 2 — Frontend (http://localhost:5173)
+cd frontend && npm run dev
 ```
 
-### 7. Open in Browser
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-Navigate to [http://localhost:5173](http://localhost:5173)
+**Default seed accounts:**
 
-## 📊 Database Schema
+| Email | Password | Role |
+|-------|----------|------|
+| `admin@rentanything.com` | `Admin123!` | Admin |
+| `user@rentanything.com` | `User123!` | User |
 
-The platform uses 15 PostgreSQL tables:
+## Project Structure
 
-- **users**: User accounts and authentication
-- **listings**: Rental item listings
-- **listing_images**: Listing photos
-- **rentals**: Rental bookings
-- **payments**: Payment transactions
-- **deposit_transactions**: Deposit management
-- **reviews**: User reviews and ratings
-- **questions**: Q&A for listings
-- **notifications**: In-app notifications
-- **wishlist**: Saved listings
-- **recently_viewed**: Viewing history
-- **audit_logs**: Activity tracking
-
-View complete schema: `backend/prisma/schema.prisma`
-
-## 🧪 Testing
-
-```bash
-# Run frontend tests
-cd frontend
-npm test
-
-# Run backend tests
-cd backend
-npm test
-
-# Run E2E tests
-npm run test:e2e
+```
+RentAnyThing/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml          # Lint + test + build on every push
+│       └── deploy.yml      # Deploy to Vercel on main/dev push
+│
+├── frontend/               # React + Vite SPA
+│   ├── src/
+│   │   ├── components/     # Reusable UI components
+│   │   ├── pages/          # Page components (one per route)
+│   │   ├── hooks/          # Custom React Query hooks
+│   │   ├── types/          # TypeScript interfaces
+│   │   ├── lib/            # Utilities (utils, sentry, router)
+│   │   └── contexts/       # React Context providers
+│   ├── vercel.json         # Vercel deployment config
+│   └── vite.config.ts      # Vite + chunk splitting config
+│
+├── backend/                # Next.js API
+│   ├── src/
+│   │   ├── app/api/        # API route handlers
+│   │   │   ├── auth/       # Login, signup, logout, session
+│   │   │   ├── listings/   # Listing CRUD + availability
+│   │   │   ├── rentals/    # Rental lifecycle
+│   │   │   ├── reviews/    # Reviews + helpfulness + responses
+│   │   │   ├── notifications/
+│   │   │   ├── questions/
+│   │   │   ├── payments/
+│   │   │   ├── wishlist/
+│   │   │   ├── upload/
+│   │   │   └── admin/      # Admin-only endpoints
+│   │   ├── lib/            # Shared services
+│   │   │   ├── auditLog.ts
+│   │   │   ├── notificationService.ts
+│   │   │   ├── ratingAggregation.ts
+│   │   │   ├── reviewValidation.ts
+│   │   │   ├── sentry.ts
+│   │   │   └── session.ts
+│   │   └── middleware/     # Auth, request logging
+│   ├── prisma/
+│   │   ├── schema.prisma   # 15-table database schema
+│   │   ├── migrations/     # SQL migration history
+│   │   └── seed.ts         # Development seed data
+│   ├── next.config.ts      # Security headers, compression
+│   └── vercel.json         # Vercel deployment config
+│
+├── docker-compose.yml      # Local PostgreSQL
+├── SECURITY_AUDIT.md       # Security audit report
+└── README.md               # This file
 ```
 
-## 📝 Available Scripts
+## Database Schema
 
-### Frontend
+15 tables covering the full platform:
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run lint` - Run ESLint
-- `npm run format` - Format code with Prettier
+```
+users               listings            listing_images
+rentals             payments            deposit_transactions
+reviews             review_helpful      questions
+notifications       wishlist            recently_viewed
+audit_logs
+```
+
+Full schema: `backend/prisma/schema.prisma`
+
+## Available Scripts
 
 ### Backend
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run db:generate` - Generate Prisma Client
-- `npm run db:migrate` - Run database migrations
-- `npm run db:seed` - Seed database
-- `npm run db:studio` - Open Prisma Studio
+```bash
+npm run dev              # Start dev server (port 3000)
+npm run build            # Production build
+npm run test             # Run tests in watch mode
+npm run test:run         # Run tests once (CI)
+npm run test:coverage    # Run tests with coverage report
+npm run db:generate      # Regenerate Prisma Client
+npm run db:migrate       # Run pending migrations (dev)
+npm run db:migrate:prod  # Run migrations (production)
+npm run db:seed          # Seed development data
+npm run db:studio        # Open Prisma Studio (DB GUI)
+npm run db:reset         # Reset database (dev only)
+npm run lint             # Run ESLint
+```
 
-## 🎨 Design System
+### Frontend
 
-The platform uses a custom design system with:
+```bash
+npm run dev              # Start dev server (port 5173)
+npm run build            # Production build
+npm run preview          # Preview production build locally
+npm run lint             # Run ESLint
+npm run lint:fix         # Auto-fix lint issues
+npm run format           # Format with Prettier
+```
 
-- **Colors**: Primary (Sky), Secondary (Purple), Accent (Red)
-- **Typography**: Inter font family
-- **Spacing**: Consistent 4px grid system
-- **Components**: Buttons, Cards, Inputs, Badges
-- **Responsive**: Mobile-first design (320px, 768px, 1024px+)
+## Testing
 
-See `frontend/src/theme.css` for complete design tokens.
+```bash
+# Run all backend tests
+cd backend && npm run test:run
 
-## 📚 Documentation
+# Run with coverage
+cd backend && npm run test:coverage
 
-- **Requirements**: `.kiro/specs/rent-anything-platform/requirements.md`
-- **Design**: `.kiro/specs/rent-anything-platform/design.md`
-- **Tasks**: `.kiro/specs/rent-anything-platform/tasks.md`
-- **UI Reference**: `.kiro/specs/rent-anything-platform/ui-reference.md`
-- **Database Setup**: `DATABASE_SETUP.md`
+# Run specific test file
+cd backend && npx vitest run src/lib/__tests__/phase5.test.ts
+```
 
-## 🔐 Security
+Test files are co-located with source files or in `__tests__` directories.
 
-- Password hashing with bcrypt (cost factor 12)
-- Session-based authentication (HTTP-only cookies)
-- CSRF protection
-- Input validation with Zod
-- SQL injection prevention (Prisma ORM)
-- XSS protection
+## Deployment
 
-## 🚢 Deployment
+### Prerequisites
 
-Deployment guides coming soon for:
-- Frontend: Vercel
-- Backend: Railway or Vercel
-- Database: Railway PostgreSQL
+1. Create accounts on [Vercel](https://vercel.com) and [Railway](https://railway.app) (or Supabase for DB)
+2. Set up GitHub repository secrets (see below)
 
-## 📄 License
+### GitHub Secrets Required
 
-This project is private and proprietary.
+| Secret | Description |
+|--------|-------------|
+| `VERCEL_TOKEN` | Vercel API token |
+| `VERCEL_ORG_ID` | Vercel organization ID |
+| `VERCEL_FRONTEND_PROJECT_ID` | Vercel project ID for frontend |
+| `VERCEL_BACKEND_PROJECT_ID` | Vercel project ID for backend |
+| `DATABASE_URL` | Production PostgreSQL connection string |
+| `VITE_API_URL` | Production backend URL |
+| `VITE_SENTRY_DSN` | Sentry DSN (optional) |
 
-## 👥 Team
+### Deploy manually
 
-Developed as part of Web Programming course project.
+```bash
+# Install Vercel CLI
+npm i -g vercel
 
----
+# Deploy frontend
+cd frontend && vercel --prod
 
-**Next Steps:**
-1. Complete authentication system implementation
-2. Build core UI components (Navbar, Footer, Sidebar)
-3. Implement listing management features
-4. Add rental booking functionality
-5. Integrate payment simulation
-6. Deploy to production
+# Deploy backend
+cd backend && vercel --prod
+```
 
-For detailed implementation tasks, see `.kiro/specs/rent-anything-platform/tasks.md`
+### Database migrations in production
+
+```bash
+cd backend
+DATABASE_URL=<production-url> npx prisma migrate deploy
+```
+
+## Environment Variables
+
+See `backend/.env.example` and `frontend/.env.example` for all available variables with descriptions.
+
+## API Documentation
+
+See `backend/src/app/api/admin/ADMIN_API.md` for the admin API reference.
+
+Full API reference: `docs/API.md` (generated below).
+
+## Security
+
+- Passwords hashed with bcrypt (cost factor 12)
+- Sessions stored in HTTP-only cookies (24h expiry)
+- All inputs validated with Zod schemas
+- SQL injection prevented by Prisma ORM (parameterized queries)
+- XSS prevented by React's default output escaping
+- Security headers on all responses (X-Frame-Options, X-Content-Type-Options, etc.)
+- Rate limiting: 100 req/min general, 5 req/min on auth endpoints
+- Full audit trail for all sensitive actions
+
+See `SECURITY_AUDIT.md` for the complete security audit report.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Commit using Conventional Commits: `git commit -m "feat(scope): description"`
+4. Push and open a Pull Request against `dev`
+5. Ensure all CI checks pass before requesting review
+
+### Commit Types
+
+| Type | When to use |
+|------|-------------|
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `docs` | Documentation only |
+| `style` | Formatting, no logic change |
+| `refactor` | Code restructuring |
+| `test` | Adding/updating tests |
+| `chore` | Maintenance, dependencies |
+
+## License
+
+Private — developed as a Web Programming course project.
